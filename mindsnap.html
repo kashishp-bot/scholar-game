@@ -1,0 +1,1150 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>MindSnap by amber</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Baloo+2:wght@800&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Baloo+2:wght@800&display=swap"></noscript>
+<style>
+/* ============ amber brand tokens ============ */
+:root{
+  --amber:#ED3A56;            /* Amber Red, primary */
+  --amber-dark:#DB2349;       /* pressed state */
+  --orange:#FF9539;           /* secondary / gradient end */
+  --grad:linear-gradient(90deg,#ED3A56,#F14D50 50%,#FF9539);
+  --t1:#FFF1F2; --t2:#FEE5E7; --t3:#FCCFD3; --t4:#FAA7B0; --t5:#F67686;
+  --ink:#382D2D;              /* soft dark, never solid black */
+  --dim:#8a7a7a;
+  --card:#FFFFFF;
+  --r:20px;
+  font-size:16px;
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+html,body{height:100%;}
+body{
+  margin:0; color:var(--ink); overflow:hidden;
+  font-family:'Open Sauce One','Plus Jakarta Sans',system-ui,sans-serif;
+  background:#FFF7F4;
+  background-image:radial-gradient(ellipse 110% 55% at 50% -8%, var(--t1) 0%, #FFF7F4 65%);
+}
+h1,h2,h3{font-family:inherit;}
+button{font-family:inherit; cursor:pointer; border:none;}
+#app{height:100dvh; max-width:520px; margin:0 auto; display:flex; flex-direction:column; position:relative;
+  padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);}
+
+/* ============ screens ============ */
+.screen{position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center;
+  padding:28px; text-align:center; opacity:0; pointer-events:none; transition:opacity .4s ease; z-index:5;}
+.screen.show{opacity:1; pointer-events:auto;}
+.eyebrow{font-size:13px; font-weight:800; letter-spacing:.16em; color:var(--amber); text-transform:lowercase; margin:0 0 10px;}
+.logo{font-size:52px; line-height:1.05; margin:0; font-weight:800; letter-spacing:-.02em;
+  background:var(--grad); -webkit-background-clip:text; background-clip:text; color:transparent;}
+.tag{color:var(--dim); margin:14px 0 30px; font-weight:600; font-size:15.5px; line-height:1.55; max-width:300px;}
+.intro-chips{display:flex; flex-direction:column; gap:10px; margin:18px 0 30px; width:100%; max-width:280px;}
+.intro-chip{padding:13px 18px; font-weight:800; font-size:15px; color:var(--ink); text-align:center;}
+.intro-chip::first-letter{color:var(--amber);}
+
+/* hero start slide */
+.hero{padding:0; justify-content:flex-start; align-items:stretch; text-align:left; overflow:hidden;
+  background:radial-gradient(ellipse 120% 60% at 15% 0%, var(--t1) 0%, #FFF7F4 60%);}
+@keyframes rise{from{opacity:0; transform:translateY(14px);} to{opacity:1; transform:translateY(0);}}
+.hero-inner{position:relative; z-index:2; display:flex; flex-direction:column; align-items:flex-start;
+  padding:0 32px; margin-top:22vh;}
+.hero-inner>*{animation:rise .6s ease backwards;}
+.hero-eyebrow{font-weight:800; font-size:13px; letter-spacing:.16em; color:var(--amber); margin-bottom:14px; animation-delay:.05s;}
+.hero-logo{font-family:'Baloo 2','Plus Jakarta Sans',sans-serif; font-weight:800; margin:0; position:relative;
+  font-size:clamp(58px, 17vw, 92px); line-height:.95; letter-spacing:-.02em; animation-delay:.12s;
+  background:var(--grad); -webkit-background-clip:text; background-clip:text; color:transparent;}
+/* the playful dot on the i, painted solid over the clipped gradient text */
+.i-wrap{position:relative; display:inline-block;
+  background:var(--grad); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent;}
+.i-dot{position:absolute; left:50%; top:-.05em; width:.16em; height:.16em; border-radius:50%;
+  background:var(--orange) !important; transform:translateX(-50%);
+  -webkit-background-clip:border-box; background-clip:border-box; -webkit-text-fill-color:initial;
+  box-shadow:0 .03em .1em rgba(255,149,57,.5); z-index:3;
+  animation:dotDrop 1s cubic-bezier(.34,1.56,.64,1) .5s backwards, dotBob 2.6s ease-in-out 1.5s infinite;}
+.i-dot::after{content:""; position:absolute; inset:0; border-radius:50%; background:var(--orange);
+  -webkit-background-clip:border-box; background-clip:border-box;
+  animation:dotPing 2.6s ease-out 1.5s infinite;}
+@keyframes dotDrop{0%{transform:translateX(-50%) translateY(-2.4em) scale(.4); opacity:0;}
+  60%{opacity:1;} 100%{transform:translateX(-50%) translateY(0) scale(1); opacity:1;}}
+@keyframes dotBob{0%,100%{transform:translateX(-50%) translateY(0);}50%{transform:translateX(-50%) translateY(-.14em);}}
+@keyframes dotPing{0%{opacity:.5; transform:scale(1);}70%,100%{opacity:0; transform:scale(2.6);}}
+.hero-sub{color:var(--ink); font-weight:700; font-size:17px; margin:14px 0 0; max-width:290px; line-height:1.45; animation-delay:.2s;}
+.hero-time{color:var(--amber); font-weight:800; font-size:15px; margin:8px 0 0; animation-delay:.28s;}
+.hero-line{color:var(--dim); font-weight:700; font-size:14px; margin:18px 0 0; animation-delay:.34s;}
+.hero-line b{color:var(--ink); font-weight:800;}
+.hero-btn{margin:34px 0 0; animation-delay:.42s;}
+
+/* how to play screen */
+#scrRules{justify-content:flex-start; padding-top:7vh; overflow-y:auto;}
+.demo-frame{width:100%; max-width:340px; background:var(--card); border:1.5px solid var(--t3);
+  border-radius:22px; padding:14px; box-shadow:0 10px 28px rgba(56,45,45,.08); margin-top:8px;}
+.demo-prompt{font-weight:800; font-size:15px; text-align:center; margin-bottom:8px; min-height:20px;}
+.demo-stage{position:relative; height:150px; background:var(--t1); border-radius:14px; overflow:hidden;}
+.demo-timer{height:7px; border-radius:999px; background:var(--t2); margin-top:10px; overflow:hidden;}
+.demo-timer-fill{height:100%; width:100%; border-radius:999px; background:var(--grad); transform-origin:left;}
+.demo-cursor{position:absolute; width:22px; height:22px; z-index:5; pointer-events:none;
+  transition:left .6s cubic-bezier(.5,0,.3,1), top .6s cubic-bezier(.5,0,.3,1);}
+.demo-num{position:absolute; font-weight:800; transform:translate(-50%,-50%); transition:transform .2s;}
+.demo-num.hit{transform:translate(-50%,-50%) scale(1.25);}
+.rules-list{width:100%; max-width:340px; display:flex; flex-direction:column; gap:12px; margin:20px 0 24px; text-align:left;}
+.rule{display:flex; gap:12px; align-items:flex-start; font-size:13.5px; line-height:1.5; color:var(--dim); font-weight:600;}
+.rule b{color:var(--ink); font-weight:800;}
+.rule-ic{font-size:20px; flex-shrink:0; line-height:1.3;}
+
+/* pill buttons: filled, brand colour, pressed = darker shade */
+.big-btn{background:var(--grad); color:#fff; font-weight:800; font-size:18px;
+  height:56px; padding:0 46px; border-radius:999px;
+  box-shadow:0 10px 24px rgba(237,58,86,.32), 0 2px 6px rgba(237,58,86,.2);
+  transition:transform .15s ease, box-shadow .15s ease, filter .15s ease;}
+.big-btn:hover{transform:translateY(-1px); box-shadow:0 14px 28px rgba(237,58,86,.36);}
+.big-btn:active{transform:translateY(1px) scale(.98); filter:brightness(.92); box-shadow:0 4px 12px rgba(237,58,86,.3);}
+.ghost-btn{background:transparent; color:var(--dim); font-weight:700; font-size:14px; margin-top:16px;}
+.ghost-btn:hover{color:var(--amber);}
+.rules-note{max-width:330px; color:var(--dim); font-size:13.5px; line-height:1.7; margin-top:28px; font-weight:600;}
+.rules-note b{color:var(--ink);}
+
+/* ============ HUD bento cells ============ */
+#hud{padding:16px 16px 4px; display:none; flex-direction:column; gap:10px; z-index:2;}
+#hud.show{display:flex;}
+.hud-top{display:flex; gap:10px;}
+.cell{background:var(--card); border:1.5px solid var(--t3); border-radius:16px;
+  box-shadow:0 3px 10px rgba(56,45,45,.05);}
+.lvl-badge{font-weight:800; font-size:14.5px; padding:9px 16px; flex:1; text-align:left;}
+.solved-badge{font-weight:800; font-size:14.5px; padding:9px 16px; color:var(--amber);}
+.dots{display:flex; gap:5px; justify-content:center; padding:2px 0;}
+.dot{width:14px; height:6px; border-radius:99px; background:var(--t3); transition:all .35s ease;}
+.dot.done{background:var(--amber);}
+.dot.failed{background:var(--ink); opacity:.35;}
+.dot.cur{background:var(--orange); width:28px;}
+
+/* timer, the signature element */
+.timer-pill{position:relative; height:34px; border-radius:999px; background:var(--t2);
+  border:1.5px solid var(--t3); overflow:hidden;}
+.timer-fill{position:absolute; inset:0; border-radius:999px; transform-origin:left;
+  background:var(--grad); transition:filter .3s;}
+.timer-fill.danger{background:linear-gradient(90deg,#DB2349,#ED3A56); filter:saturate(1.3);}
+.timer-num{position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+  font-weight:800; font-size:14.5px; color:#fff; text-shadow:0 1px 4px rgba(56,45,45,.35);}
+@keyframes pulse{0%,100%{transform:scale(1);}50%{transform:scale(1.14);}}
+.timer-num.danger{animation:pulse .5s infinite;}
+#dangerGlow{position:absolute; inset:0; pointer-events:none; z-index:4; opacity:0; transition:opacity .4s;
+  box-shadow:inset 0 0 70px rgba(237,58,86,.28); border-radius:0;}
+#dangerGlow.on{opacity:1;}
+
+/* ============ stage, the big bento card ============ */
+#stage{flex:1; position:relative; margin:10px 16px 16px; background:var(--card);
+  border:1.5px solid var(--t3); border-radius:28px; overflow:hidden; display:none; touch-action:none;
+  box-shadow:0 10px 30px rgba(56,45,45,.07);}
+#stage.show{display:block;}
+.prompt{position:relative; z-index:3; text-align:center; padding:20px 20px 0;
+  font-weight:800; font-size:21px; line-height:1.4; letter-spacing:-.01em;}
+.play{position:absolute; inset:0; z-index:2; opacity:0; transition:opacity .08s ease;}
+.play.in{opacity:1;}
+
+/* generic pieces */
+.tapper{position:absolute; transform:translate(-50%,-50%); user-select:none; cursor:pointer; transition:transform .15s ease;}
+.tapper:active{transform:translate(-50%,-50%) scale(.9);}
+.drag{position:absolute; user-select:none; cursor:grab; touch-action:none;}
+.drag.lift{cursor:grabbing; z-index:50; filter:drop-shadow(0 12px 14px rgba(56,45,45,.25));}
+@keyframes shake{0%,100%{transform:translateX(0);}25%{transform:translateX(-7px);}75%{transform:translateX(7px);}}
+.shake{animation:shake .3s;}
+/* idle motion for longest-one illustrations (applied after the popin via inner svg) */
+.idle-sway svg{animation:sway 3.4s ease-in-out infinite; transform-origin:30% 20%;}
+.idle-slither svg{animation:slither 2.8s ease-in-out infinite;}
+.idle-chug svg{animation:chug 1.6s ease-in-out infinite;}
+.idle-breathe svg{animation:breathe 3.2s ease-in-out infinite; transform-origin:center;}
+@keyframes sway{0%,100%{transform:rotate(-3deg);}50%{transform:rotate(3deg);}}
+@keyframes slither{0%,100%{transform:translateX(-3px) skewX(-2deg);}50%{transform:translateX(3px) skewX(2deg);}}
+@keyframes chug{0%,100%{transform:translateX(-3px);}50%{transform:translateX(3px) translateY(-1px);}}
+@keyframes breathe{0%,100%{transform:scale(1);}50%{transform:scale(1.05);}}
+@keyframes popin{from{transform:scale(.5); opacity:0;} to{transform:scale(1); opacity:1;}}
+.popin{animation:popin .26s cubic-bezier(.34,1.56,.64,1) backwards;}
+
+/* number buttons (make 10) */
+.numbtn{font-weight:800; font-size:28px; width:66px; height:66px; border-radius:20px;
+  background:var(--card); color:var(--ink); border:1.5px solid var(--t3);
+  box-shadow:0 5px 0 var(--t3); transition:transform .1s, box-shadow .1s, border-color .15s;}
+.numbtn:hover{border-color:var(--t5);}
+.numbtn:active{transform:translateY(4px); box-shadow:0 1px 0 var(--t3);}
+.sum-chip{display:inline-block; background:var(--t1); border:1.5px solid var(--t3); border-radius:12px;
+  padding:6px 13px; margin:3px; font-weight:800; font-size:17px; color:var(--amber);}
+
+/* inputs */
+.ans-row{display:flex; gap:10px; justify-content:center; align-items:center;}
+.ans-input{width:88px; padding:13px 8px; font-size:24px; font-weight:800; text-align:center; border-radius:16px;
+  border:1.5px solid var(--t3); background:var(--card); color:var(--ink); font-family:inherit; outline:none;
+  transition:border-color .15s, box-shadow .15s;}
+.ans-input:focus{border-color:var(--amber); box-shadow:0 0 0 4px rgba(237,58,86,.12);}
+.check-btn{background:var(--amber); color:#fff; font-weight:800; font-size:16px;
+  height:50px; padding:0 24px; border-radius:999px; transition:background .15s, transform .12s;
+  box-shadow:0 6px 16px rgba(237,58,86,.28);}
+.check-btn:active{background:var(--amber-dark); transform:scale(.97);}
+
+/* ============ feedback overlay ============ */
+#overlay{position:absolute; inset:0; z-index:20; display:none; align-items:center; justify-content:center;
+  background:rgba(56,45,45,.34); backdrop-filter:blur(6px); padding:24px;}
+#overlay.show{display:flex;}
+.card{background:var(--card); border:1.5px solid var(--t3); border-radius:28px; padding:30px 26px;
+  max-width:380px; width:100%; text-align:center; animation:popin .45s cubic-bezier(.34,1.56,.64,1);
+  box-shadow:0 24px 60px rgba(56,45,45,.22);}
+.card .face{font-size:54px; line-height:1;}
+.card h2{margin:12px 0 8px; font-size:25px; font-weight:800; letter-spacing:-.01em;}
+.card h2.good{background:var(--grad); -webkit-background-clip:text; background-clip:text; color:transparent;}
+.card h2.bad{color:var(--ink);}
+.card .why{color:var(--dim); font-size:14.5px; line-height:1.7; margin:0 0 20px; font-weight:600;}
+.card .why b{color:var(--amber);}
+.answer-box{display:flex; flex-direction:column; align-items:center; gap:5px; margin:0 0 18px;
+  background:var(--t1); border:1.5px solid var(--t3); border-radius:16px; padding:14px 18px;}
+.answer-label{font-size:11px; font-weight:800; letter-spacing:.1em; text-transform:uppercase; color:var(--amber);}
+.answer-text{font-size:16.5px; font-weight:800; color:var(--ink); line-height:1.4;}
+.answer-text b{color:var(--amber);}
+.answer-note{font-size:13px; font-weight:600; color:var(--dim); line-height:1.5; margin-top:2px;}
+.answer-note b{color:var(--ink);}
+
+/* end screen */
+.rank{font-size:30px; margin:6px 0 0; font-weight:800; letter-spacing:-.01em;
+  background:var(--grad); -webkit-background-clip:text; background-clip:text; color:transparent;}
+.endline{margin:8px 0 0; font-weight:700; font-size:14px; color:var(--dim); max-width:300px;}
+.endline b{color:var(--amber);}
+.endstats{display:flex; gap:10px; margin:20px 0 22px;}
+.estat{background:var(--card); border:1.5px solid var(--t3); border-radius:16px; padding:11px 16px;
+  box-shadow:0 4px 12px rgba(56,45,45,.06); display:flex; flex-direction:column; align-items:center; gap:2px;}
+.estat .ev{font-weight:800; font-size:21px; color:var(--amber); line-height:1;}
+.estat .el{font-size:9.5px; color:var(--dim); font-weight:800; letter-spacing:.07em;}
+.traits{width:100%; max-width:340px; display:flex; flex-direction:column; gap:12px; margin-bottom:28px;}
+.trait{text-align:left;}
+.trait-top{display:flex; justify-content:space-between; align-items:baseline; margin-bottom:5px;}
+.trait-name{font-weight:800; font-size:14px; color:var(--ink);}
+.trait-pct{font-weight:800; font-size:14px; color:var(--amber);}
+.trait-bar{height:9px; border-radius:999px; background:var(--t2); overflow:hidden;}
+.trait-fill{height:100%; border-radius:999px; background:var(--grad); width:0; transition:width .9s cubic-bezier(.22,1,.36,1);}
+.screen#scrEnd{justify-content:flex-start; padding-top:8vh; overflow-y:auto;}
+
+/* confetti */
+.conf{position:absolute; width:9px; height:9px; z-index:60; pointer-events:none; border-radius:2px;}
+@keyframes confFall{to{transform:translateY(110vh) rotate(720deg); opacity:.15;}}
+
+@media (prefers-reduced-motion: reduce){
+  *{animation-duration:.01ms !important; transition-duration:.01ms !important;}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="dangerGlow"></div>
+
+  <!-- START : hero slide -->
+  <div class="screen show hero" id="scrStart">
+    <div class="hero-inner">
+      <span class="hero-eyebrow">amber presents</span>
+      <h1 class="hero-logo">M<span class="i-wrap">ı<span class="i-dot"></span></span>ndSnap</h1>
+      <p class="hero-sub">8 puzzles designed to make you say, "Oh, come on."</p>
+      <p class="hero-time">30 seconds each</p>
+      <p class="hero-line">Read <b>every</b> question carefully. We mean <b>every</b> question.</p>
+      <button class="big-btn hero-btn" id="btnStart">Let's play</button>
+    </div>
+  </div>
+
+  <!-- HOW TO PLAY -->
+  <div class="screen" id="scrRules">
+    <p class="eyebrow">how to play</p>
+    <div class="demo-frame">
+      <div class="demo-prompt" id="demoPrompt">Tap the biggest number</div>
+      <div class="demo-stage" id="demoStage"></div>
+      <div class="demo-timer"><div class="demo-timer-fill" id="demoTimerFill"></div></div>
+    </div>
+    <div class="rules-list">
+      <div class="rule"><span class="rule-ic">⏱️</span><div><b>30 seconds</b> per puzzle. The bar drains as you think, so trust your gut.</div></div>
+      <div class="rule"><span class="rule-ic">👆</span><div><b>Tap or drag</b> things on screen. Some answers are objects you move, not just buttons.</div></div>
+      <div class="rule"><span class="rule-ic">🧐</span><div><b>Read literally.</b> The trick is usually hiding in the exact words of the question.</div></div>
+      <div class="rule"><span class="rule-ic">🎯</span><div><b>8 puzzles</b>, picked at random. One shot each, no hints, no going back.</div></div>
+    </div>
+    <button class="big-btn" id="btnBegin">Start playing</button>
+    <button class="ghost-btn" id="btnSkipRules">Skip demo</button>
+  </div>
+
+  <!-- HUD -->
+  <div id="hud">
+    <div class="hud-top">
+      <span class="cell lvl-badge" id="lvlBadge">Level 1</span>
+      <span class="cell solved-badge" id="solvedBadge">✓ 0</span>
+    </div>
+    <div class="dots" id="dots"></div>
+    <div class="timer-pill">
+      <div class="timer-fill" id="tFill"></div>
+      <div class="timer-num" id="tNum">20.0</div>
+    </div>
+  </div>
+
+  <!-- STAGE -->
+  <div id="stage">
+    <div class="prompt" id="prompt"></div>
+    <div class="play" id="play"></div>
+  </div>
+
+  <!-- FEEDBACK -->
+  <div id="overlay">
+    <div class="card" id="card"></div>
+  </div>
+
+  <!-- END -->
+  <div class="screen" id="scrEnd">
+    <p class="eyebrow">that's a wrap</p>
+    <h2 class="rank" id="endRank"></h2>
+    <p class="endline" id="endLine"></p>
+    <div class="endstats">
+      <div class="estat"><span class="ev" id="stSolved">0/8</span><span class="el">PUZZLES SOLVED</span></div>
+      <div class="estat"><span class="ev" id="stPct">0%</span><span class="el">PERCENTAGE FIT</span></div>
+    </div>
+    <div class="traits" id="traits"></div>
+    <button class="big-btn" id="btnAgain">Play again</button>
+    <button class="ghost-btn" id="btnHome">Back to start</button>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* ================= core state ================= */
+const $ = s => document.querySelector(s);
+const play = $('#play'), promptEl = $('#prompt');
+const S = { level:0, streak:0, bestStreak:0, solved:0, results:[], set:[], traits:{}, timer:null, timeLeft:30, locked:false, cleanup:null };
+const TIME = 30;
+const PLAY_COUNT = 8;
+
+/* ================= helpers ================= */
+function el(tag, cls, html){ const e=document.createElement(tag); if(cls)e.className=cls; if(html!=null)e.innerHTML=html; return e; }
+function rand(a,b){ return a + Math.random()*(b-a); }
+function px(n){ return n+'px'; }
+function stageRect(){ return $('#stage').getBoundingClientRect(); }
+
+/* draggable helper (pointer events, mouse + touch) */
+function makeDraggable(node, opts={}){
+  let sx,sy,ox,oy,dragging=false;
+  node.style.touchAction='none';
+  const down = e=>{
+    if(S.locked) return;
+    dragging=true; node.classList.add('lift');
+    try{ node.setPointerCapture(e.pointerId); }catch(_){}
+    sx=e.clientX; sy=e.clientY;
+    ox=parseFloat(node.style.left)||0; oy=parseFloat(node.style.top)||0;
+    e.preventDefault();
+  };
+  const move = e=>{
+    if(!dragging) return;
+    let nx=ox+(e.clientX-sx), ny=oy+(e.clientY-sy);
+    if(opts.clamp){ const c=opts.clamp(); nx=Math.max(c.minX,Math.min(c.maxX,nx)); ny=Math.max(c.minY,Math.min(c.maxY,ny)); }
+    node.style.left=px(nx); node.style.top=px(ny);
+    opts.onMove && opts.onMove(nx,ny);
+  };
+  const up = ()=>{
+    if(!dragging) return; dragging=false; node.classList.remove('lift');
+    opts.onDrop && opts.onDrop(parseFloat(node.style.left), parseFloat(node.style.top), node);
+  };
+  node.addEventListener('pointerdown',down);
+  node.addEventListener('pointermove',move);
+  node.addEventListener('pointerup',up);
+  node.addEventListener('pointercancel',up);
+}
+function centerOf(node){
+  const r=node.getBoundingClientRect(), s=stageRect();
+  return {x:r.left - s.left + r.width/2, y:r.top - s.top + r.height/2};
+}
+/* lift a word out of the prompt and hand-drag it */
+function liftWord(span, e, style, text, onDrop){
+  e.preventDefault();
+  const s=stageRect(), r=span.getBoundingClientRect();
+  const fly=el('div','drag lift',text);
+  fly.style.cssText+=`left:${r.left-s.left}px;top:${r.top-s.top}px;${style}z-index:60;`;
+  play.appendChild(fly); span.style.visibility='hidden';
+  let ox=r.left-s.left, oy=r.top-s.top, sx=e.clientX, sy=e.clientY;
+  const mv=ev=>{ fly.style.left=px(ox+ev.clientX-sx); fly.style.top=px(oy+ev.clientY-sy); };
+  const up=()=>{ window.removeEventListener('pointermove',mv); window.removeEventListener('pointerup',up);
+    fly.classList.remove('lift'); makeDraggable(fly,{onDrop:()=>onDrop(fly)}); onDrop(fly); };
+  window.addEventListener('pointermove',mv); window.addEventListener('pointerup',up);
+}
+function dist(a,b){ return Math.hypot(a.x-b.x, a.y-b.y); }
+
+/* confetti, brand palette */
+function confetti(){
+  const colors=['#ED3A56','#FF9539','#F67686','#FAA7B0','#F14D50'];
+  const app=$('#app');
+  for(let i=0;i<34;i++){
+    const c=el('div','conf');
+    c.style.background=colors[i%colors.length];
+    c.style.left=rand(5,95)+'%'; c.style.top=rand(-12,-2)+'%';
+    c.style.animation=`confFall ${rand(1.2,2.2)}s ${rand(0,.4)}s linear forwards`;
+    c.style.transform=`rotate(${rand(0,360)}deg)`;
+    app.appendChild(c); setTimeout(()=>c.remove(),3000);
+  }
+}
+
+/* ================= timer ================= */
+function startTimer(){
+  stopTimer(); S.timeLeft=TIME;
+  const fill=$('#tFill'), num=$('#tNum'), glow=$('#dangerGlow');
+  fill.className='timer-fill'; num.className='timer-num'; glow.className='';
+  const t0=performance.now();
+  S.timer=setInterval(()=>{
+    S.timeLeft=Math.max(0, TIME-(performance.now()-t0)/1000);
+    fill.style.transform=`scaleX(${S.timeLeft/TIME})`;
+    num.textContent=S.timeLeft.toFixed(1);
+    if(S.timeLeft<=5){ fill.className='timer-fill danger'; num.className='timer-num danger'; glow.className='on'; }
+    if(S.timeLeft<=0){ fail("Time's up! " + curLevel().reveal); }
+  },80);
+}
+function stopTimer(){ if(S.timer){ clearInterval(S.timer); S.timer=null; } $('#dangerGlow').className=''; }
+
+/* ================= flow ================= */
+function curLevel(){ return LEVELS[S.set[S.level]]; }
+function showScreen(id){ document.querySelectorAll('.screen').forEach(s=>s.classList.remove('show')); if(id)$(id).classList.add('show'); }
+function buildDots(){
+  const d=$('#dots'); d.innerHTML='';
+  S.set.forEach((_,i)=>{ const dot=el('div','dot'); dot.id='dot'+i; d.appendChild(dot); });
+}
+function updateHud(){
+  $('#lvlBadge').textContent='Puzzle '+(S.level+1)+' of '+PLAY_COUNT;
+  $('#solvedBadge').textContent='✓ '+S.solved;
+  S.set.forEach((_,i)=>{
+    const dot=$('#dot'+i); dot.className='dot';
+    if(i<S.results.length) dot.classList.add(S.results[i]?'done':'failed');
+    else if(i===S.level) dot.classList.add('cur');
+  });
+}
+function pickSet(){
+  const idx=LEVELS.map((_,i)=>i);
+  for(let i=idx.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [idx[i],idx[j]]=[idx[j],idx[i]]; }
+  return idx.slice(0,PLAY_COUNT);
+}
+function startGame(){
+  S.level=0; S.streak=0; S.bestStreak=0; S.solved=0; S.results=[]; S.traits={};
+  S.set=pickSet();
+  showScreen(null); $('#hud').classList.add('show'); $('#stage').classList.add('show');
+  buildDots(); loadLevel();
+}
+function loadLevel(){
+  S.locked=false;
+  if(S.cleanup){ S.cleanup(); S.cleanup=null; }
+  play.classList.remove('in');
+  play.innerHTML=''; promptEl.innerHTML='';
+  updateHud();
+  curLevel().build();
+  requestAnimationFrame(()=>play.classList.add('in'));
+  startTimer();
+}
+function addTraits(solved){
+  const t=curLevel().traits||[];
+  t.forEach(name=>{
+    if(!S.traits[name]) S.traits[name]={got:0,max:0};
+    S.traits[name].max++; if(solved) S.traits[name].got++;
+  });
+}
+function win(extraWhy){
+  if(S.locked) return; S.locked=true; stopTimer();
+  S.streak++; S.bestStreak=Math.max(S.bestStreak,S.streak); S.solved++; S.results.push(true);
+  addTraits(true);
+  updateHud(); confetti();
+  showCard(true, extraWhy||curLevel().reveal);
+}
+function fail(why){
+  if(S.locked) return; S.locked=true; stopTimer();
+  S.streak=0; S.results.push(false); addTraits(false); updateHud();
+  const L=curLevel();
+  showCard(false, why||L.reveal, L.answer);
+}
+function fail(noteOverride){
+  if(S.locked) return; S.locked=true; stopTimer();
+  S.streak=0; S.results.push(false); addTraits(false); updateHud();
+  const L=curLevel();
+  showCard(false, noteOverride||L.note, L.answer);
+}
+const GOOD=['Nice catch!','Sharp thinking!','Well spotted!','Too sharp!','You saw right through it','Lovely stuff!'];
+const BAD=['Gotcha!','So close!','A tricky one, that','Fooled you!'];
+function showCard(good, note, answer){
+  const c=$('#card');
+  const ansBox = (!good && answer) ? `<div class="answer-box"><span class="answer-label">Answer</span><span class="answer-text">${answer}</span>${note?`<span class="answer-note">${note}</span>`:''}</div>` : '';
+  c.innerHTML=`<div class="face">${good?'🎉':'🙃'}</div>
+    <h2 class="${good?'good':'bad'}">${(good?GOOD:BAD)[Math.floor(Math.random()*(good?GOOD:BAD).length)]}</h2>
+    ${ansBox}
+    <button class="big-btn" id="btnNext" style="font-size:16px;height:50px;padding:0 38px;margin-top:6px;">${S.level<PLAY_COUNT-1?'Next puzzle':'See how you did'}</button>`;
+  $('#overlay').classList.add('show');
+  $('#btnNext').onclick=()=>{
+    $('#overlay').classList.remove('show');
+    if(S.level<PLAY_COUNT-1){ S.level++; loadLevel(); } else endGame();
+  };
+}
+function endGame(){
+  if(S.cleanup){ S.cleanup(); S.cleanup=null; }
+  $('#hud').classList.remove('show'); $('#stage').classList.remove('show');
+  $('#stSolved').textContent=S.solved+'/'+PLAY_COUNT;
+  const rate=S.solved/PLAY_COUNT;
+  const pct=Math.round(8 + rate*90);
+  $('#stPct').textContent=pct+'%';
+  const r= S.solved>=PLAY_COUNT?'Absolute legend': S.solved>=6?'Seriously sharp': S.solved>=4?'Quick thinker': S.solved>=2?'Warming up nicely':'Brilliantly bamboozled';
+  $('#endRank').textContent=r;
+  $('#endLine').innerHTML=`Here is what your run says about you.`;
+  /* only the three headline traits; each blends its own hit-rate with overall so it always has a value */
+  const wrap=$('#traits'); wrap.innerHTML='';
+  const show=['Creativity','Strategic Thinking','General Intelligence'];
+  const rows=show.map(n=>{
+    const t=S.traits[n];
+    const local = t ? t.got/t.max : rate;
+    const fit=Math.round(42 + (local*0.65 + rate*0.35)*54);
+    return {n, fit};
+  });
+  rows.forEach((row,i)=>{
+    const d=el('div','trait');
+    d.innerHTML=`<div class="trait-top"><span class="trait-name">${row.n}</span><span class="trait-pct">${row.fit}%</span></div>
+      <div class="trait-bar"><div class="trait-fill" id="tf${i}"></div></div>`;
+    wrap.appendChild(d);
+  });
+  showScreen('#scrEnd');
+  requestAnimationFrame(()=>rows.forEach((row,i)=>{ const f=$('#tf'+i); if(f) f.style.width=row.fit+'%'; }));
+  if(S.solved>=Math.ceil(PLAY_COUNT*0.7)) confetti();
+}
+
+/* ================= LEVELS ================= */
+const LEVELS=[
+
+/* ---- 1 · biggest number (biggest in SIZE) ---- */
+{ reveal:'The answer is the giant <b>7</b>. The question asked for the biggest number, and "biggest" describes physical size, not numeric value. 999 is the largest in value, but the 7 is the largest object on the screen, so it is the biggest number you can see.',
+  answer:'The giant <b>7</b>',
+  note:'Biggest meant biggest in size, not value.',
+  traits:['General Intelligence','Attention to Detail'],
+  build(){
+    promptEl.textContent='Tap the biggest number';
+    const nums=[ {v:'100',s:26,x:50,y:24,c:'#F14D50'}, {v:'200',s:30,x:24,y:42,c:'#ED3A56'},
+      {v:'1',s:22,x:74,y:40,c:'#FF9539'}, {v:'7',s:110,x:42,y:64,c:'grad',win:true},
+      {v:'50',s:20,x:72,y:62,c:'#DB2349'}, {v:'999',s:28,x:64,y:84,c:'#382D2D'} ];
+    nums.forEach((n,i)=>{
+      const t=el('div','tapper popin',n.v);
+      t.style.cssText+=`left:${n.x}%;top:${n.y}%;font-size:${n.s}px;font-weight:800;animation-delay:${i*0.03}s;`;
+      if(n.c==='grad'){ t.style.background='var(--grad)'; t.style.webkitBackgroundClip='text'; t.style.backgroundClip='text'; t.style.color='transparent'; }
+      else t.style.color=n.c;
+      t.onclick=()=> n.win ? win() : fail(n.v==='999'?'999 is biggest in value, but biggest meant biggest in size.':'Biggest meant biggest in size, not value.');
+      play.appendChild(t);
+    });
+  }},
+
+/* ---- 2 · three numbers, sum of ten ---- */
+{ reveal:'The answer is <b>6 + 2 + 2 = 10</b>. No three different numbers here add up to ten, so the trick is that you are allowed to tap the same number more than once. Reuse the 2 and you reach exactly ten.',
+  answer:'<b>6 + 2 + 2 = 10</b> (reuse the 2)',
+  note:'You are allowed to tap the same number twice.',
+  traits:['General Intelligence','Strategic Thinking','Processing Speed'],
+  build(){
+    promptEl.innerHTML='Click on three numbers whose sum is equal to <span style="color:var(--amber)">ten</span>';
+    const wrap=el('div'); wrap.style.cssText='position:absolute;left:0;right:0;top:20%;text-align:center;';
+    const sumLine=el('div','',''); sumLine.style.cssText='min-height:46px;margin-bottom:8px;';
+    const total=el('div','','Total: 0'); total.style.cssText='font-size:23px;font-weight:800;margin-bottom:24px;color:var(--amber);transition:color .2s;';
+    const row=el('div'); row.style.cssText='display:flex;gap:12px;justify-content:center;flex-wrap:wrap;padding:0 18px;';
+    let sum=0, picks=[];
+    const refresh=()=>{ total.textContent='Total: '+sum;
+      sumLine.innerHTML=picks.map(p=>`<span class="sum-chip">${p}</span>`).join('<span style="color:var(--dim);font-weight:800"> + </span>')||'<span style="color:var(--dim);font-size:14px;font-weight:700">pick three numbers</span>'; };
+    const reset=()=>{ total.classList.add('shake'); total.style.color='var(--amber-dark)';
+      setTimeout(()=>{ total.classList.remove('shake'); total.style.color='var(--amber)'; sum=0; picks=[]; refresh(); },450); };
+    [6,2,8,5,9].forEach((v,i)=>{
+      const b=el('button','numbtn popin',v);
+      b.style.animationDelay=(i*0.05)+'s';
+      b.onclick=()=>{ if(S.locked)return;
+        sum+=v; picks.push(v); refresh();
+        if(picks.length===3){
+          if(sum===10) win('You made it: <b>'+picks.join(' + ')+' = 10</b>. The catch was that a number can be tapped more than once, which is the only way three of these reach exactly ten.');
+          else reset();
+        } else if(sum>=10) reset();
+      };
+      row.appendChild(b);
+    });
+    refresh(); wrap.append(sumLine,total,row); play.appendChild(wrap);
+  }},
+
+/* ---- 3 · find the longest one ---- */
+{ reveal:'The answer is the <b>bridge</b>. The drawings are all shown at a similar size, but the question is about real length, not how big each picture is. A belt is about a metre, a snake a few metres, a truck several metres, but a real bridge can run for kilometres, so it is by far the longest.',
+  answer:'The <b>bridge</b>',
+  note:'Real length, not picture size. A bridge runs for kilometres.',
+  traits:['General Intelligence','Creativity'],
+  build(){
+    promptEl.textContent='Find the longest one';
+    const art={
+      belt:`<svg width="118" height="96" viewBox="0 0 118 96">
+        <path d="M44 84 C8 80 6 34 46 30 C84 26 96 52 74 64 C56 74 44 58 58 48"
+          fill="none" stroke="#9a5a1c" stroke-width="17" stroke-linecap="round"/>
+        <path d="M44 84 C8 80 6 34 46 30 C84 26 96 52 74 64 C56 74 44 58 58 48"
+          fill="none" stroke="#d98a3f" stroke-width="11" stroke-linecap="round"/>
+        <rect x="22" y="74" width="22" height="18" rx="3" fill="#c97f33" stroke="#7a4413" stroke-width="3"/>
+        <line x1="33" y1="74" x2="33" y2="92" stroke="#7a4413" stroke-width="3"/>
+        <circle cx="61" cy="46" r="1.7" fill="#6e3c10"/><circle cx="58" cy="52" r="1.7" fill="#6e3c10"/>
+      </svg>`,
+      snake:`<svg width="116" height="100" viewBox="0 0 116 100">
+        <path d="M66 20 C66 6 92 6 96 22 C100 40 74 44 60 48 C34 56 28 84 56 90 C84 96 98 72 86 60"
+          fill="none" stroke="#2c7a3c" stroke-width="17" stroke-linecap="round"/>
+        <path d="M66 20 C66 6 92 6 96 22 C100 40 74 44 60 48 C34 56 28 84 56 90 C84 96 98 72 86 60"
+          fill="none" stroke="#5cb85c" stroke-width="11" stroke-linecap="round"/>
+        <path d="M42 74 C42 88 62 92 78 84" fill="none" stroke="#f1e7a3" stroke-width="4.5" stroke-linecap="round"/>
+        <circle cx="66" cy="17" r="10.5" fill="#5cb85c" stroke="#2c7a3c" stroke-width="2.5"/>
+        <circle cx="63" cy="13" r="1.9" fill="#173d20"/>
+        <path d="M57 19 l-9 2 m9 -2 l-9 -3" fill="none" stroke="#c0392b" stroke-width="2.2" stroke-linecap="round"/>
+      </svg>`,
+      truck:`<svg width="138" height="80" viewBox="0 0 138 80">
+        <rect x="4" y="48" width="130" height="11" rx="3" fill="#2f6fd0"/>
+        <path d="M8 28 h24 v20 h-24 z" fill="#e23b3b" stroke="#a02020" stroke-width="2"/>
+        <rect x="12" y="32" width="12" height="10" rx="1.5" fill="#bfe6f0"/>
+        <rect x="36" y="18" width="46" height="30" rx="2" fill="#e23b3b" stroke="#a02020" stroke-width="2"/>
+        <rect x="86" y="18" width="44" height="30" rx="2" fill="#3fc6c6" stroke="#258e8e" stroke-width="2"/>
+        <g fill="#2e2826"><circle cx="22" cy="61" r="8"/><circle cx="48" cy="61" r="8"/><circle cx="70" cy="61" r="8"/><circle cx="98" cy="61" r="8"/><circle cx="120" cy="61" r="8"/></g>
+        <g fill="#6f6f6f"><circle cx="22" cy="61" r="3"/><circle cx="48" cy="61" r="3"/><circle cx="70" cy="61" r="3"/><circle cx="98" cy="61" r="3"/><circle cx="120" cy="61" r="3"/></g>
+      </svg>`,
+      bridge:`<svg width="138" height="98" viewBox="0 0 138 98">
+        <path d="M0 80 q11 -6 22 0 t22 0 t22 0 t22 0 t22 0 t22 0 V98 H0 Z" fill="#6fc4ee" opacity=".75"/>
+        <rect x="34" y="60" width="13" height="22" rx="2" fill="#7a5a9e"/>
+        <rect x="90" y="60" width="13" height="22" rx="2" fill="#7a5a9e"/>
+        <rect x="4" y="58" width="130" height="6" rx="2" fill="#e8622a"/>
+        <path d="M40 58 L40 14 M96 58 L96 14" stroke="#e8622a" stroke-width="5.5" stroke-linecap="round"/>
+        <g stroke="#5b5b5b" stroke-width="1.3" opacity=".85">
+          <path d="M40 16 L12 58 M40 16 L26 58 M40 16 L54 58 M40 16 L68 58"/>
+          <path d="M96 16 L70 58 M96 16 L84 58 M96 16 L110 58 M96 16 L126 58"/>
+        </g>
+      </svg>`};
+    const items=[ {a:art.belt,x:28,y:32,cls:'sway',n:'A belt is barely a metre long.'},
+      {a:art.snake,x:70,y:30,cls:'slither',n:'Even a giant python is around 7 metres.'},
+      {a:art.truck,x:40,y:56,cls:'chug',n:'A truck is long, but it still loses out.'},
+      {a:art.bridge,x:62,y:80,cls:'breathe',win:true} ];
+    items.forEach((it,i)=>{
+      const t=el('div','tapper popin idle-'+it.cls,it.a);
+      t.style.cssText+=`left:${it.x}%;top:${it.y}%;animation-delay:${i*0.03}s;`;
+      t.onclick=()=> it.win ? win() : fail(it.n+' Real length wins, and a bridge runs for kilometres.');
+      play.appendChild(t);
+    });
+  }},
+
+/* ---- 4 · wake the owl ---- */
+{ reveal:'The trick is to drag the <b>sun</b> below the horizon. Owls are nocturnal, so they sleep through the day and wake at night. You cannot poke the owl awake, but turning day into night by moving the sun gets it to open its eyes on its own.',
+  answer:'Drag the <b>sun</b> below the horizon',
+  note:'Owls are nocturnal, so night wakes them.',
+  traits:['Creativity','Strategic Thinking'],
+  build(){
+    promptEl.textContent='Wake the owl up';
+    const sky=el('div'); sky.style.cssText='position:absolute;inset:0;background:linear-gradient(#aaddff,#e6f5ff 70%);transition:background 1s;';
+    const ground=el('div'); ground.style.cssText='position:absolute;left:0;right:0;bottom:0;height:24%;background:#7fc98f;transition:background 1s;';
+    const stars=el('div'); stars.style.cssText='position:absolute;inset:0;opacity:0;transition:opacity 1s;pointer-events:none;';
+    for(let i=0;i<14;i++){ const s=el('div','','\u2726'); s.style.cssText=`position:absolute;left:${rand(5,95)}%;top:${rand(8,50)}%;color:#fff;font-size:${rand(8,15)}px;`; stars.appendChild(s); }
+    const tree=el('div','',`<svg width="170" height="186" viewBox="0 0 170 186">
+        <rect x="74" y="120" width="22" height="66" rx="6" fill="#7a5230"/>
+        <path d="M82 150 q-14 -8 -22 -22" stroke="#7a5230" stroke-width="7" fill="none" stroke-linecap="round"/>
+        <circle cx="85" cy="66" r="56" fill="#54a661"/>
+        <circle cx="44" cy="92" r="34" fill="#4a9657"/>
+        <circle cx="126" cy="92" r="34" fill="#4a9657"/>
+        <circle cx="85" cy="104" r="38" fill="#5cb069"/>
+        <circle cx="70" cy="56" r="40" fill="#62b870" opacity=".6"/>
+      </svg>`);
+    tree.style.cssText='position:absolute;left:50%;transform:translateX(-50%);bottom:8%;z-index:2;';
+    const owlSvg = awake => `<svg width="50" height="56" viewBox="0 0 64 72">
+      <path d="M12 10 L20 22 M52 10 L44 22" stroke="#6b4a2f" stroke-width="5" stroke-linecap="round"/>
+      <ellipse cx="32" cy="42" rx="24" ry="28" fill="#8a5a36" stroke="#6b4a2f" stroke-width="3"/>
+      <ellipse cx="32" cy="52" rx="14" ry="16" fill="#c89a6b"/>
+      <circle cx="22" cy="32" r="11" fill="#f5e9d8" stroke="#6b4a2f" stroke-width="2.5"/>
+      <circle cx="42" cy="32" r="11" fill="#f5e9d8" stroke="#6b4a2f" stroke-width="2.5"/>
+      ${awake
+        ? '<circle cx="22" cy="32" r="5.5" fill="#382D2D"/><circle cx="42" cy="32" r="5.5" fill="#382D2D"/><circle cx="24" cy="30" r="2" fill="#fff"/><circle cx="44" cy="30" r="2" fill="#fff"/>'
+        : '<path d="M16 33 Q22 38 28 33" stroke="#6b4a2f" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M36 33 Q42 38 48 33" stroke="#6b4a2f" stroke-width="3" fill="none" stroke-linecap="round"/>'}
+      <path d="M32 38 L28 45 L36 45 Z" fill="#FF9539" stroke="#d97a23" stroke-width="2"/>
+      <path d="M24 68 L24 71 M32 68 L32 71 M40 68 L40 71" stroke="#FF9539" stroke-width="3" stroke-linecap="round"/>
+    </svg>`;
+    const owl=el('div','',owlSvg(false));
+    owl.style.cssText='position:absolute;left:50%;transform:translateX(-50%);bottom:calc(8% + 56px);z-index:3;transition:transform .3s;transform-origin:bottom center;';
+    const zzz=el('div','','z z z'); zzz.style.cssText='position:absolute;left:58%;bottom:calc(8% + 92px);z-index:3;font-weight:800;font-size:13px;color:#5a3f22;opacity:.85;';
+    const sun=el('div','drag','\u2600\uFE0F');
+    sun.style.cssText+=`left:${play.clientWidth*0.16}px;top:${play.clientHeight*0.12}px;font-size:60px;z-index:4;transition:opacity .8s;`;
+    play.append(sky,stars,ground,tree,owl,zzz,sun);
+    let done=false;
+    makeDraggable(sun,{ onMove:(x,y)=>{
+      const hh=play.clientHeight, prog=Math.min(1,Math.max(0,(y - hh*0.14)/(hh*0.55)));
+      sky.style.background=`linear-gradient(${prog>0.7?'#2b2046':'#aaddff'},${prog>0.7?'#4a3866':'#e6f5ff'} 70%)`;
+      if(prog>0.7&&!done){ done=true; S.locked=true; stopTimer();
+        stars.style.opacity=1; ground.style.background='#3a5e44'; sun.style.opacity=.15; zzz.remove();
+        owl.innerHTML=owlSvg(true); owl.style.transform='translateX(-50%) scale(1.12)';
+        const hoot=el('div','popin','Hoot! \uD83C\uDF19'); hoot.style.cssText='position:absolute;left:60%;bottom:calc(8% + 96px);font-weight:800;color:#fff;z-index:4;';
+        play.appendChild(hoot);
+        setTimeout(()=>{ S.locked=false; win(); },900);
+      }
+    }});
+  }},
+
+/* ---- 5 · make a rectangle ---- */
+{ reveal:'The answer is to drag the <b>square</b> so half of it slides off the edge of the screen. None of the shapes is a rectangle on its own, but the part of the square that stays visible is taller than it is wide, so it reads as a rectangle. The puzzle is about what is shown, not the whole shape.',
+  answer:'Slide the <b>square</b> half off the screen edge',
+  note:'The visible half reads as a rectangle.',
+  traits:['Creativity','Pattern Recognition'],
+  build(){
+    promptEl.textContent='Drag the shapes to make a rectangle';
+    const W=play.clientWidth, H=play.clientHeight;
+    const s=88; /* square size */
+    const mk=(html,l,t,d)=>{ const n=el('div','drag popin',html); n.style.cssText+=`left:${l}px;top:${t}px;animation-delay:${d}s;`; play.appendChild(n); return n; };
+    const sq=mk(`<svg width="${s}" height="${s}"><rect x="2" y="2" width="${s-4}" height="${s-4}" rx="6" fill="#FF9539" stroke="#d97a23" stroke-width="3.5"/></svg>`, W*0.42, H*0.42, 0);
+    const tri=mk(`<svg width="84" height="74"><path d="M42,5 L79,69 L5,69 Z" fill="#ED3A56" stroke="#DB2349" stroke-width="3.5"/></svg>`, W*0.68, H*0.24, .06);
+    const star=mk(`<svg width="76" height="76" viewBox="0 0 76 76"><path d="M38 5 L47 28 L72 28 L52 43 L60 68 L38 53 L16 68 L24 43 L4 28 L29 28 Z" fill="#F67686" stroke="#ED3A56" stroke-width="3"/></svg>`, W*0.16, H*0.6, .12);
+    [tri,star].forEach(d=>makeDraggable(d,{}));
+    makeDraggable(sq,{ onDrop:(x,y)=>{
+      /* how much of the square is hidden past each edge of the play area */
+      const cutL=Math.max(0,-x), cutR=Math.max(0,x+s-W), cutT=Math.max(0,-y), cutB=Math.max(0,y+s-H);
+      const cutX=Math.max(cutL,cutR), cutY=Math.max(cutT,cutB);
+      const visW=s-cutX, visH=s-cutY;
+      /* visible part reads as a rectangle when one side is meaningfully shorter, but still clearly visible */
+      const looksRect = (cutX>=s*0.28 && cutX<=s*0.75 && cutY<s*0.1) || (cutY>=s*0.28 && cutY<=s*0.75 && cutX<s*0.1);
+      if(looksRect && visW>10 && visH>10){
+        S.locked=true; setTimeout(()=>{S.locked=false; win();},350);
+      }
+    }});
+  }},
+
+/* ---- 6 · count the squares ---- */
+{ reveal:'The answer is <b>13</b>. You have to count squares of every size, not just the single cells. The blue grid gives 6 small squares plus 2 larger two-by-two squares, and the orange block adds 4 small squares plus 1 larger square around them. 6 + 2 + 4 + 1 = 13.',
+  answer:'<b>13</b> squares',
+  note:'Count every size: 6 + 2 blue, 4 + 1 orange.',
+  traits:['Pattern Recognition','Attention to Detail'],
+  build(){
+    promptEl.textContent='How many squares are there in this picture?';
+    const w=Math.min(300, play.clientWidth*0.72);
+    const g=el('div','popin'); g.style.cssText=`position:absolute;left:50%;top:18%;transform:translateX(-50%);`;
+    const blueCells=[[10,10],[80,10],[150,10],[10,80],[80,80],[150,80]]
+      .map(c=>`<rect x="${c[0]}" y="${c[1]}" width="70" height="70" fill="#3d8fd4"/>`).join('');
+    const blueLines=`<g stroke="#161616" stroke-width="3" stroke-linecap="square">
+      <line x1="10" y1="10" x2="10" y2="150"/><line x1="80" y1="10" x2="80" y2="150"/><line x1="150" y1="10" x2="150" y2="150"/><line x1="220" y1="10" x2="220" y2="150"/>
+      <line x1="10" y1="10" x2="220" y2="10"/><line x1="10" y1="80" x2="220" y2="80"/><line x1="10" y1="150" x2="220" y2="150"/></g>`;
+    const orCells=[[120,55],[162,55],[120,97],[162,97]]
+      .map(c=>`<rect x="${c[0]}" y="${c[1]}" width="42" height="42" fill="#e8a93c"/>`).join('');
+    const orLines=`<g stroke="#161616" stroke-width="3" stroke-linecap="square">
+      <line x1="120" y1="55" x2="120" y2="139"/><line x1="162" y1="55" x2="162" y2="139"/><line x1="204" y1="55" x2="204" y2="139"/>
+      <line x1="120" y1="55" x2="204" y2="55"/><line x1="120" y1="97" x2="204" y2="97"/><line x1="120" y1="139" x2="204" y2="139"/></g>`;
+    g.innerHTML=`<svg width="${w}" viewBox="0 0 230 160">${blueCells}${blueLines}${orCells}${orLines}</svg>`;
+    play.appendChild(g);
+    const row=el('div','ans-row'); row.style.cssText='position:absolute;left:0;right:0;bottom:14%;';
+    const inp=el('input','ans-input'); inp.type='number'; inp.inputMode='numeric'; inp.placeholder='?';
+    const btn=el('button','check-btn','Check');
+    btn.onclick=()=>{ const v=parseInt(inp.value,10);
+      if(v===13) win();
+      else if(v===10) fail('10 counts only single cells. Add the bigger squares too.');
+      else if(v===8) fail('8 is just the blue grid. The orange block adds 5 more.');
+      else if(!isNaN(v)) fail('Count every size: 6 + 2 blue, 4 + 1 orange.');
+    };
+    inp.addEventListener('keydown',e=>{ if(e.key==='Enter')btn.click(); });
+    row.append(inp,btn); play.appendChild(row);
+  }},
+
+/* ---- 7 · help the deer cross ---- */
+{ reveal:'The answer is to drag the <b>river</b> out of the way. The deer refuses to walk through water, and you cannot force it across. But nothing fixes the river in place, so move the river aside and the deer has a clear, dry path to the forest.',
+  answer:'Drag the <b>river</b> off the deer\'s path',
+  note:'The deer will not enter water, so move the river.',
+  traits:['Creativity','Strategic Thinking'],
+  build(){
+    promptEl.textContent='Help the deer cross the river';
+    const W=play.clientWidth, H=play.clientHeight;
+    const deerY=H*0.5;
+    const ground=el('div'); ground.style.cssText='position:absolute;inset:0;background:radial-gradient(ellipse 70% 55% at 48% 55%, #cdbf86 0%, #d6c98f 55%, #d0c489 100%);';
+    /* detailed deer matching the reference */
+    const deerSvg=`<svg width="150" height="160" viewBox="0 0 150 160">
+      <!-- antlers -->
+      <g stroke="#c98f57" stroke-width="5" fill="none" stroke-linecap="round">
+        <path d="M104 56 C100 36 102 22 108 12"/>
+        <path d="M104 40 C96 34 90 32 86 24 M104 34 C96 30 92 26 90 18 M106 26 C100 22 96 18 96 12"/>
+        <path d="M122 58 C124 38 124 24 120 12"/>
+        <path d="M120 40 C128 34 134 32 138 24 M120 34 C128 30 132 26 134 18 M118 26 C124 22 128 18 128 12"/>
+      </g>
+      <!-- back tail -->
+      <path d="M30 74 q-8 -6 -6 -14 q6 4 10 10 Z" fill="#d9a866"/>
+      <!-- hind + front legs (back pair darker, slightly behind) -->
+      <rect x="36" y="104" width="9" height="46" rx="4" fill="#b3793f"/>
+      <rect x="92" y="106" width="9" height="44" rx="4" fill="#b3793f"/>
+      <rect x="48" y="106" width="9" height="46" rx="4" fill="#cf9a5e"/>
+      <rect x="80" y="108" width="9" height="44" rx="4" fill="#cf9a5e"/>
+      <!-- darker hooves/lower legs -->
+      <rect x="48" y="138" width="9" height="14" rx="4" fill="#a86a36"/>
+      <rect x="80" y="140" width="9" height="12" rx="4" fill="#a86a36"/>
+      <!-- body -->
+      <path d="M32 86 C30 64 56 56 84 60 C104 62 112 74 110 92 C108 110 86 116 62 114 C42 112 34 104 32 86 Z" fill="#d7a064"/>
+      <!-- neck rising to head -->
+      <path d="M92 80 C96 58 104 46 116 44 C126 43 130 52 126 66 C122 80 110 92 98 92 Z" fill="#dba86b"/>
+      <!-- white chest ruff -->
+      <path d="M96 78 C108 84 120 82 124 74 C126 92 116 104 104 104 C94 104 90 92 96 78 Z" fill="#fbf6ee"/>
+      <!-- head -->
+      <ellipse cx="120" cy="50" rx="15" ry="17" fill="#dcab6e"/>
+      <!-- muzzle -->
+      <path d="M126 52 C138 52 140 62 134 68 C128 72 120 68 120 60 Z" fill="#e7c08a"/>
+      <ellipse cx="133" cy="64" rx="3" ry="2.5" fill="#6b4527"/>
+      <!-- ears -->
+      <ellipse cx="108" cy="44" rx="5" ry="9" fill="#c89456" transform="rotate(-20 108 44)"/>
+      <ellipse cx="132" cy="42" rx="5" ry="9" fill="#c89456" transform="rotate(18 132 42)"/>
+      <!-- closed peaceful eye -->
+      <path d="M118 50 q5 -4 10 0" stroke="#6b4527" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+      <!-- cheek blush -->
+      <ellipse cx="113" cy="56" rx="5" ry="4" fill="#f6dcc0" opacity=".8"/>
+      <!-- dappled spots -->
+      <g fill="#ecc98f" opacity=".85">
+        <ellipse cx="58" cy="80" rx="5" ry="4"/><ellipse cx="74" cy="86" rx="5" ry="4"/>
+        <ellipse cx="66" cy="96" rx="4.5" ry="3.5"/><ellipse cx="86" cy="92" rx="4.5" ry="3.5"/>
+        <ellipse cx="48" cy="92" rx="4" ry="3"/>
+      </g>
+    </svg>`;
+    const deerHome={x:W*0.20,y:deerY-78};
+    const deerRight=deerHome.x+150;
+    const deer=el('div','drag',deerSvg); deer.style.cssText+=`left:${deerHome.x}px;top:${deerHome.y}px;z-index:3;transition:left 1.3s ease;`;
+    /* tall diagonal cyan river with wavy edges, like the reference waterfall */
+    const rw=W*0.3, rh=H*0.92;
+    const river=el('div','drag'); river.style.cssText+=`left:${W*0.5}px;top:${H*0.04}px;width:${rw}px;height:${rh}px;z-index:4;transform:rotate(12deg);filter:drop-shadow(0 6px 12px rgba(0,0,0,.12));`;
+    river.innerHTML=`<svg width="100%" height="100%" viewBox="0 0 80 240" preserveAspectRatio="none">
+      <path d="M20 0 C10 30 30 50 16 86 C6 120 26 150 14 188 C8 214 22 226 18 240
+               L62 240 C58 224 70 210 64 180 C58 146 74 120 62 88 C52 56 70 34 60 0 Z"
+            fill="#3fd0e0"/>
+      <path d="M24 6 C16 32 32 52 20 86 C12 118 28 148 18 186 C13 210 24 222 22 234
+               L58 234 C55 220 64 208 59 180 C54 148 68 122 57 90 C48 58 64 36 55 6 Z"
+            fill="#5cdcec"/>
+      <g stroke="#2bb6c6" stroke-width="2.5" fill="none" stroke-linecap="round" opacity=".7">
+        <path d="M30 24 q6 14 0 28"/><path d="M48 60 q-6 14 0 28"/>
+        <path d="M28 104 q6 14 0 28"/><path d="M46 150 q-6 14 0 28"/><path d="M30 196 q6 12 0 26"/>
+      </g>
+    </svg>`;
+    play.append(ground,deer,river);
+    makeDraggable(deer,{ onDrop:()=>{
+      deer.style.transition='left .3s ease, top .3s ease';
+      deer.style.left=px(deerHome.x); deer.style.top=px(deerHome.y);
+      const no=el('div','popin','too deep!'); no.style.cssText=`position:absolute;left:${deerHome.x+14}px;top:${deerHome.y-18}px;font-weight:800;font-size:13px;z-index:6;color:var(--amber);`;
+      play.appendChild(no); setTimeout(()=>no.remove(),700);
+      setTimeout(()=>deer.style.transition='left 1.3s ease',350);
+    }});
+    let done=false;
+    makeDraggable(river,{ onDrop:(x,y)=>{
+      if(done) return;
+      const rLeft=x, rRight=x+rw, rTop=y, rBot=y+rh;
+      const offCorridor = rRight < deerRight || rLeft > W*0.84 || rTop > deerY+20 || rBot < deerY-20
+        || x < -rw*0.5 || x > W-rw*0.5 || y < -rh*0.5 || y > H-rh*0.5;
+      if(offCorridor){ done=true; S.locked=true; stopTimer();
+        deer.style.left=px(W*0.82);
+        setTimeout(()=>{ S.locked=false; win(); },1400);
+      }
+    }});
+  }},
+
+/* ---- 8 · catch the eggs ---- */
+{ reveal:'Slide the nest left and right to catch all the <b>smooth eggs</b>, and let the cracked ones fall past. Catching a cracked egg ends the level, and missing a good egg restarts the batch, so it is about speed plus picking the right eggs.',
+  answer:'Catch the <b>13 smooth eggs</b>, dodge the cracked ones',
+  note:'Only smooth eggs count; a cracked one ends it.',
+  traits:['Processing Speed','Attention to Detail'],
+  build(){
+    promptEl.textContent='Catch all 13 eggs in the nest';
+    const W=play.clientWidth, H=play.clientHeight;
+    const counter=el('div','','🥚 0 / 13'); counter.style.cssText='position:absolute;top:16%;left:0;right:0;text-align:center;font-size:19px;font-weight:800;color:var(--amber);';
+    const tipEl=el('div','','catch the smooth eggs, dodge the cracked ones'); tipEl.style.cssText='position:absolute;top:23%;left:0;right:0;text-align:center;font-size:12px;font-weight:700;color:var(--dim);';
+    const nest=el('div','','🪹'); nest.style.cssText=`position:absolute;font-size:58px;bottom:6%;left:${W/2-34}px;z-index:3;`;
+    play.append(counter,tipEl,nest);
+    let nestX=W/2-34, caught=0, alive=true, eggs=[], raf=null, waveTimer=[], spawned=0;
+    const moveNest=e=>{ const s=stageRect(); nestX=Math.max(0,Math.min(W-68,e.clientX-s.left-34)); nest.style.left=px(nestX); };
+    play.addEventListener('pointerdown',moveNest);
+    play.addEventListener('pointermove',e=>{ if(e.buttons||e.pointerType==='touch')moveNest(e); });
+    function spawnWave(){
+      eggs.forEach(e=>e.node.remove()); eggs=[]; waveTimer.forEach(clearTimeout); waveTimer=[];
+      /* 13 good eggs to catch, plus ~5 cracked decoys mixed in */
+      const seq=[]; for(let i=0;i<13;i++) seq.push(false); for(let i=0;i<5;i++) seq.push(true);
+      for(let i=seq.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [seq[i],seq[j]]=[seq[j],seq[i]]; }
+      seq.forEach((cracked,i)=>{
+        waveTimer.push(setTimeout(()=>{ if(!alive)return;
+          const node=el('div',''); const x=rand(20,W-50);
+          node.style.cssText=`position:absolute;left:${x}px;top:-44px;z-index:2;`;
+          node.innerHTML = cracked
+            ? `<svg width="34" height="40" viewBox="0 0 34 40"><ellipse cx="17" cy="22" rx="13" ry="17" fill="#e9dcc4" stroke="#b9a47a" stroke-width="2"/><path d="M9 16 l5 5 l-4 4 l6 4" fill="none" stroke="#7a5b2e" stroke-width="2.2" stroke-linejoin="round"/><path d="M23 12 l-3 6 l4 3" fill="none" stroke="#7a5b2e" stroke-width="2.2"/></svg>`
+            : `<svg width="34" height="40" viewBox="0 0 34 40"><ellipse cx="17" cy="22" rx="13" ry="17" fill="#fff6e6" stroke="#e3cf9e" stroke-width="2"/><ellipse cx="13" cy="16" rx="3.5" ry="5" fill="#fff" opacity=".7"/></svg>`;
+          play.appendChild(node);
+          eggs.push({node,x,y:-44,v:rand(3.4,4.4),cracked});
+        }, i*640));
+      });
+    }
+    function restart(msg){ counter.classList.add('shake'); setTimeout(()=>counter.classList.remove('shake'),350);
+      caught=0; counter.textContent='🥚 0 / 13'; nest.textContent='🪹';
+      const old=eggs; setTimeout(()=>old.forEach(o=>o.node.remove()),350);
+      eggs=[]; waveTimer.forEach(clearTimeout); spawnWave(); }
+    function loop(){
+      if(!alive) return;
+      const nestTop=H*0.94-34;
+      for(const eg of eggs){
+        if(eg.dead) continue;
+        eg.y+=eg.v; eg.node.style.top=px(eg.y);
+        if(eg.y>=nestTop-24 && eg.y<nestTop+14 && Math.abs((eg.x+17)-(nestX+34))<44){
+          eg.dead=true; eg.node.remove();
+          if(eg.cracked){ alive=false; nest.textContent='🪹'; fail('That egg was cracked. Only the smooth, pale eggs count.'); return; }
+          caught++; counter.textContent='🥚 '+caught+' / 13'; nest.textContent='🪺';
+          if(caught>=13){ alive=false; win(); return; } continue;
+        }
+        if(eg.y>nestTop+16){
+          eg.node.remove(); eg.dead=true;
+          if(!eg.cracked){ restart(); break; } /* missed a good egg → restart; missed cracked is fine */
+        }
+      }
+      raf=requestAnimationFrame(loop);
+    }
+    spawnWave(); raf=requestAnimationFrame(loop);
+    S.cleanup=()=>{ alive=false; cancelAnimationFrame(raf); waveTimer.forEach(clearTimeout); };
+  }},
+
+/* ---- 9 · the darkest colour ---- */
+{ reveal:'The answer is the word <b>"darkest"</b> in the question. Every tile is a warm mid-tone, none of them truly dark. The darkest colour actually on the screen is the near-black text of the word "darkest" itself, so that is what you tap.',
+  answer:'Tap the word <b>“darkest”</b> in the question',
+  note:'The tiles are warm mid-tones; the word is near-black.',
+  traits:['Attention to Detail','Creativity'],
+  build(){
+    promptEl.innerHTML=`Find the <span id="darkWord" style="color:#0b0909;cursor:pointer;">darkest</span> colour on the screen`;
+    $('#darkWord').onclick=()=>win();
+    /* 4 rows x 5 cols of warm browns/oranges, none truly dark */
+    const tones=['#a44a2e','#8f4326','#b5573a','#c2643f','#a84e30',
+                 '#9c4429','#a84c2c','#7e3a22','#bb5e3c','#b15534',
+                 '#7a3820','#ab5230','#c46a45','#8a4026','#a64a2c',
+                 '#94401f','#c06640','#b85a38','#cf7048','#c2643f'];
+    const cols=5;
+    const grid=el('div'); grid.style.cssText=`position:absolute;left:50%;top:30%;transform:translateX(-50%);display:grid;grid-template-columns:repeat(${cols},1fr);gap:7px;width:88%;max-width:340px;`;
+    tones.forEach((c,i)=>{
+      const s=el('div','popin'); s.style.cssText=`aspect-ratio:1;border-radius:6px;background:${c};cursor:pointer;animation-delay:${i*0.012}s;`;
+      s.onclick=()=>fail('Every tile is a warm mid-tone. The near-black word is the darkest.');
+      grid.appendChild(s);
+    });
+    play.appendChild(grid);
+  }},
+
+/* ---- 10 · put everything in the box ---- */
+{ reveal:'The answer is to drag the objects <b>and the word "everything"</b> into the box. The instruction says to put everything in, and the word "everything" is also a thing on the screen, so it counts too. Drag it from the question into the box along with the ball, bear and pencil.',
+  answer:'Put the toys <b>and the word “everything”</b> in the box',
+  note:'The word everything is a thing too.',
+  traits:['Creativity','Pattern Recognition'],
+  build(){
+    promptEl.innerHTML=`Put <span id="evWord" style="position:relative;touch-action:none;">everything</span> in the box`;
+    const W=play.clientWidth, H=play.clientHeight;
+    const boxOpen=`<svg width="120" height="110" viewBox="0 0 120 110">
+      <path d="M30 36 L18 22 L56 12 L66 26 Z" fill="#f5d019" stroke="#1f7a1f" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="M90 36 L104 24 L70 12 L60 26 Z" fill="#e8c40f" stroke="#1f7a1f" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="M22 40 L60 30 L98 40 L98 96 L22 96 Z" fill="#3fc46a" stroke="#1f7a1f" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="M22 40 L60 30 L60 86 L22 96 Z" fill="#5cd682" stroke="#1f7a1f" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="M60 30 L98 40 L98 96 L60 86 Z" fill="#36b85f" stroke="#1f7a1f" stroke-width="2.5" stroke-linejoin="round"/>
+    </svg>`;
+    const boxClosed=`<svg width="120" height="110" viewBox="0 0 120 110">
+      <path d="M22 32 L60 22 L98 32 L60 42 Z" fill="#f5d019" stroke="#1f7a1f" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="M22 40 L60 30 L98 40 L98 96 L22 96 Z" fill="#3fc46a" stroke="#1f7a1f" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="M22 40 L60 30 L60 86 L22 96 Z" fill="#5cd682" stroke="#1f7a1f" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="M60 30 L98 40 L98 96 L60 86 Z" fill="#36b85f" stroke="#1f7a1f" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="M40 30 L60 24 L60 30 L40 36 Z" fill="#e8c40f" stroke="#1f7a1f" stroke-width="1.5"/>
+    </svg>`;
+    const box=el('div','',boxOpen); box.style.cssText=`position:absolute;left:50%;bottom:7%;transform:translateX(-50%);z-index:1;`;
+    play.appendChild(box);
+    const need=new Set(['a','b','c','w']);
+    function tryDrop(node,key){
+      const c=centerOf(node);
+      if(dist(c,centerOf(box))<80){
+        node.style.transition='transform .3s, opacity .3s'; node.style.transform+=' scale(.2)'; node.style.opacity=0;
+        setTimeout(()=>node.remove(),300);
+        need.delete(key);
+        box.classList.add('shake'); setTimeout(()=>box.classList.remove('shake'),320);
+        if(need.size===0){ box.innerHTML=boxClosed; S.locked=true; setTimeout(()=>{S.locked=false; win();},500); }
+      }
+    }
+    [['a','⚽',0.2,0.3],['b','🧸',0.5,0.26],['c','✏️',0.78,0.34]].forEach(([k,e,xf,yf],i)=>{
+      const d=el('div','drag popin',e); d.style.cssText+=`left:${W*xf}px;top:${H*yf}px;font-size:46px;animation-delay:${i*0.03}s;`;
+      play.appendChild(d);
+      makeDraggable(d,{onDrop:()=>tryDrop(d,k)});
+    });
+    const word=$('#evWord');
+    word.addEventListener('pointerdown',e=>{
+      liftWord(word,e, `color:var(--ink);font-weight:800;font-size:21px;`, 'everything', fly=>tryDrop(fly,'w'));
+    },{once:true});
+  }},
+
+/* ---- 11 · balance the scale ---- */
+{ reveal:'The answer is to take <b>everything off</b> both pans. The weights are 1, 2, 4, 8 and 16, and with those values no group of items can ever equal another, so the scale can never balance while anything is on it. The only way to make both sides equal is to leave both pans empty.',
+  answer:'Take <b>everything off</b> both pans',
+  note:'These weights can never balance with anything on.',
+  traits:['Strategic Thinking','General Intelligence'],
+  build(){
+    promptEl.textContent='Balance the scale';
+    const W=play.clientWidth, H=play.clientHeight;
+    const cx=W/2, beamY=H*0.34, beamW=Math.min(300,W*0.7);
+    const post=el('div'); post.innerHTML=`<svg width="${W}" height="${H}" style="position:absolute;inset:0;pointer-events:none;">
+      <rect x="${cx-7}" y="${beamY}" width="14" height="${H*0.28}" rx="6" fill="#FAA7B0"/>
+      <rect x="${cx-60}" y="${beamY+H*0.28-8}" width="120" height="14" rx="7" fill="#FAA7B0"/></svg>`;
+    post.style.cssText='position:absolute;inset:0;pointer-events:none;';
+    const beam=el('div'); beam.style.cssText=`position:absolute;left:${cx-beamW/2}px;top:${beamY-6}px;width:${beamW}px;height:12px;border-radius:8px;background:#ED3A56;transform-origin:center;transition:transform .5s ease;pointer-events:none;`;
+    const panL=el('div'), panR=el('div');
+    const panCss=`position:absolute;width:120px;height:14px;border-radius:8px;background:#FF9539;transition:top .5s ease, left .5s ease;pointer-events:none;`;
+    panL.style.cssText=panCss; panR.style.cssText=panCss;
+    play.append(post,beam,panL,panR);
+    const items=[ {w:1,e:'🪶'},{w:2,e:'🍎'},{w:4,e:'📚'},{w:8,e:'🪨'},{w:16,e:'⚓'} ];
+    const nodes=[];
+    items.forEach((it,i)=>{
+      const d=el('div','drag popin',it.e);
+      d.style.cssText+=`font-size:40px;animation-delay:${i*0.03}s;`;
+      d.dataset.w=it.w; play.appendChild(d); nodes.push(d);
+    });
+    function lSum(){ return nodes.filter(n=>n.dataset.zone==='L').reduce((a,n)=>a+ +n.dataset.w,0); }
+    function rSum(){ return nodes.filter(n=>n.dataset.zone==='R').reduce((a,n)=>a+ +n.dataset.w,0); }
+    function layout(){
+      const tilt=Math.max(-14,Math.min(14,(rSum()-lSum())*1.2));
+      beam.style.transform=`rotate(${tilt}deg)`;
+      const rad=tilt*Math.PI/180, half=beamW/2-46;
+      const lx=cx-Math.cos(rad)*half, ly=beamY-Math.sin(rad)*half;
+      const rx2=cx+Math.cos(rad)*half, ry=beamY+Math.sin(rad)*half;
+      panL.style.left=px(lx-60); panL.style.top=px(ly+44);
+      panR.style.left=px(rx2-60); panR.style.top=px(ry+44);
+      let li=0,ri=0;
+      nodes.forEach(n=>{
+        if(n.dataset.zone==='L'){ n.style.left=px(lx-52+li*38); n.style.top=px(ly+2); li++; }
+        else if(n.dataset.zone==='R'){ n.style.left=px(rx2-52+ri*38); n.style.top=px(ry+2); ri++; }
+      });
+    }
+    nodes.forEach((n,i)=>{
+      n.dataset.zone = (i%2===0)?'L':'R';
+      makeDraggable(n,{ onDrop:(x,y)=>{
+        if(y>H*0.55){ n.dataset.zone='G'; n.style.left=px(Math.max(8,Math.min(W-50,x))); n.style.top=px(Math.max(H*0.62,Math.min(H*0.86,y))); }
+        else n.dataset.zone = (x+20<cx)?'L':'R';
+        layout();
+        if(lSum()===rSum()){ S.locked=true; beam.style.transform='rotate(0)'; setTimeout(()=>{S.locked=false; win();},600); }
+      }});
+    });
+    layout();
+    const floor=el('div','','drop zone'); floor.style.cssText=`position:absolute;left:0;right:0;top:${H*0.62}px;text-align:center;color:var(--dim);font-size:10.5px;font-weight:800;letter-spacing:.1em;opacity:.55;pointer-events:none;`;
+    play.appendChild(floor);
+  }},
+
+/* ---- 12 · a chicken on every plate ---- */
+{ reveal:'The answer is to use the word <b>"chicken"</b> from the question as the third chicken. There are only two chicken pieces but three plates, so you fall one short, until you notice the written word "chicken" can be dragged onto the last plate too.',
+  answer:'Drag the word <b>“chicken”</b> onto the third plate',
+  note:'The written word chicken counts as a chicken.',
+  traits:['Creativity','Pattern Recognition'],
+  build(){
+    promptEl.innerHTML=`Put a <span id="chWord" style="position:relative;touch-action:none;">chicken</span> on every plate`;
+    const W=play.clientWidth, H=play.clientHeight;
+    const plates=[], filled=new Set();
+    const plateSvg=`<svg width="96" height="96" viewBox="0 0 96 96">
+      <ellipse cx="48" cy="52" rx="44" ry="42" fill="#e8c94a"/>
+      <ellipse cx="48" cy="48" rx="44" ry="42" fill="#ffd84d" stroke="#e0b62e" stroke-width="2"/>
+      <ellipse cx="48" cy="48" rx="33" ry="31" fill="none" stroke="#f0c63a" stroke-width="2"/>
+      <ellipse cx="48" cy="46" rx="26" ry="24" fill="#ffe27a"/>
+      <path d="M30 34 a26 24 0 0 1 22 -8" fill="none" stroke="#fff3c4" stroke-width="3" stroke-linecap="round" opacity=".9"/>
+    </svg>`;
+    [0.22,0.5,0.78].forEach((xf,i)=>{
+      const p=el('div','popin',plateSvg); p.style.cssText=`position:absolute;left:${W*xf-48}px;top:${H*0.58}px;filter:drop-shadow(0 6px 10px rgba(56,45,45,.18));animation-delay:${i*0.03}s;`;
+      play.appendChild(p); plates.push({node:p,i});
+    });
+    function tryPlate(node,isWord){
+      const c=centerOf(node);
+      for(const pl of plates){
+        if(filled.has(pl.i)) continue;
+        if(dist(c,centerOf(pl.node))<58){
+          filled.add(pl.i);
+          const pc=centerOf(pl.node);
+          node.style.left=px(pc.x-(isWord?40:22)); node.style.top=px(pc.y-(isWord?14:24));
+          node.style.pointerEvents='none';
+          if(filled.size===3){ S.locked=true; setTimeout(()=>{S.locked=false; win();},450); }
+          return;
+        }
+      }
+    }
+    [[0.3,0.26],[0.68,0.3]].forEach(([xf,yf],i)=>{
+      const d=el('div','drag popin','🍗'); d.style.cssText+=`left:${W*xf}px;top:${H*yf}px;font-size:46px;animation-delay:${i*0.03}s;`;
+      play.appendChild(d);
+      makeDraggable(d,{onDrop:()=>tryPlate(d,false)});
+    });
+    const word=$('#chWord');
+    word.addEventListener('pointerdown',e=>{
+      liftWord(word,e, `color:var(--ink);font-weight:800;font-size:21px;`, 'chicken', fly=>tryPlate(fly,true));
+    },{once:true});
+  }},
+
+/* ---- 13 · what time is it? ---- */
+{ reveal:'The clock on screen is a decoy showing the wrong time. The question asks what time it is right now, so the answer is the real current time on your device, not the time the painted clock displays.',
+  answer:'The real current time, not the clock',
+  note:'The drawn clock is a decoy. Read your own device clock.',
+  traits:['Attention to Detail','Creativity'],
+  build(){
+    /* clock deliberately shows a DECOY time, at least 2 hours off the real time */
+    const now=new Date(); const nh=now.getHours(), nm=now.getMinutes();
+    let hr;
+    do { hr = 1 + Math.floor(Math.random()*12); } while(hr%12 === nh%12);
+    const mn = Math.floor(Math.random()*12)*5;
+    promptEl.textContent='What time is it right now?';
+    const wrap=el('div','popin'); wrap.style.cssText='position:absolute;left:0;right:0;top:13%;text-align:center;';
+    const cx=90,cy=90,r=80;
+    const ha=((hr%12) + mn/60)/12*2*Math.PI - Math.PI/2;
+    const ma=(mn/60)*2*Math.PI - Math.PI/2;
+    const hx=cx+Math.cos(ha)*42, hy=cy+Math.sin(ha)*42;
+    const mx=cx+Math.cos(ma)*62, my=cy+Math.sin(ma)*62;
+    let ticks='', labels='';
+    for(let i=0;i<12;i++){ const a=i/12*2*Math.PI; const big=i%3===0;
+      ticks+=`<line x1="${cx+Math.cos(a)*r}" y1="${cy+Math.sin(a)*r}" x2="${cx+Math.cos(a)*(r-(big?12:7))}" y2="${cy+Math.sin(a)*(r-(big?12:7))}" stroke="${big?'#382D2D':'#c9bda0'}" stroke-width="${big?4:2.5}"/>`; }
+    for(let n=1;n<=12;n++){ const a=n/12*2*Math.PI - Math.PI/2;
+      labels+=`<text x="${cx+Math.cos(a)*(r-26)}" y="${cy+Math.sin(a)*(r-26)+6}" text-anchor="middle" font-size="16" font-weight="800" fill="#382D2D">${n}</text>`; }
+    const clock=`<svg width="180" height="180" viewBox="0 0 180 180">
+      <circle cx="${cx}" cy="${cy}" r="${r}" fill="#fff" stroke="#ED3A56" stroke-width="5"/>
+      ${ticks}${labels}
+      <line x1="${cx}" y1="${cy}" x2="${hx}" y2="${hy}" stroke="#382D2D" stroke-width="6" stroke-linecap="round"/>
+      <line x1="${cx}" y1="${cy}" x2="${mx}" y2="${my}" stroke="#ED3A56" stroke-width="4.5" stroke-linecap="round"/>
+      <circle cx="${cx}" cy="${cy}" r="5" fill="#382D2D"/></svg>`;
+    wrap.innerHTML=`<div style="margin-bottom:14px;">${clock}</div>`;
+    const row=el('div','ans-row');
+    const hh=el('input','ans-input'); hh.type='number'; hh.inputMode='numeric'; hh.placeholder='HH'; hh.min=0; hh.max=23;
+    const colon=el('span','',':'); colon.style.cssText='font-size:30px;font-weight:800;color:var(--ink);';
+    const mm=el('input','ans-input'); mm.type='number'; mm.inputMode='numeric'; mm.placeholder='MM'; mm.min=0; mm.max=59;
+    const btn=el('button','check-btn','Check');
+    row.append(hh,colon,mm,btn);
+    wrap.append(row); play.appendChild(wrap);
+    hh.addEventListener('input',()=>{ if(hh.value.length>=2) mm.focus(); });
+    [hh,mm].forEach(i=>i.addEventListener('keydown',e=>{ if(e.key==='Enter')btn.click(); }));
+    btn.onclick=()=>{
+      const h=parseInt(hh.value,10), m=parseInt(mm.value,10);
+      if(isNaN(h)||isNaN(m)) return;
+      const r2=new Date(); const rh=r2.getHours(), rm=r2.getMinutes();
+      const okMin = Math.abs(m-rm)<=1 || Math.abs(m-rm)>=59;
+      const okHr = (h===rh) || (h%12===rh%12);
+      if(okHr&&okMin) win();
+      else fail(`The painted clock was a decoy. The real time right now is <b>${String(rh).padStart(2,'0')}:${String(rm).padStart(2,'0')}</b>.`);
+    };
+  }},
+];
+
+/* ================= how-to-play demo ================= */
+let demoTimers=[];
+function clearDemo(){ demoTimers.forEach(t=>clearTimeout(t)); demoTimers=[]; }
+function runDemo(){
+  clearDemo();
+  const stage=$('#demoStage'); const fill=$('#demoTimerFill'); const prompt=$('#demoPrompt');
+  stage.innerHTML=''; prompt.textContent='Tap the biggest number';
+  fill.style.transition='none'; fill.style.transform='scaleX(1)';
+  const nums=[ {v:'3',x:22,y:32,s:20,c:'#F14D50'}, {v:'9',x:74,y:30,s:22,c:'#FF9539'},
+    {v:'5',x:78,y:70,s:18,c:'#DB2349'}, {v:'2',x:50,y:58,s:64,c:'grad',win:true} ];
+  nums.forEach(n=>{
+    const t=el('div','demo-num',n.v);
+    t.style.cssText+=`left:${n.x}%;top:${n.y}%;font-size:${n.s}px;`;
+    if(n.c==='grad'){ t.style.background='var(--grad)'; t.style.webkitBackgroundClip='text'; t.style.backgroundClip='text'; t.style.color='transparent'; }
+    else t.style.color=n.c;
+    t.id='dn-'+n.v; stage.appendChild(t);
+  });
+  const cur=el('div','demo-cursor','👆'); cur.style.left='80%'; cur.style.top='80%'; stage.appendChild(cur);
+  // drain timer
+  demoTimers.push(setTimeout(()=>{ fill.style.transition='transform 3s linear'; fill.style.transform='scaleX(0)'; },120));
+  // move cursor toward the small 9 first (the tempting "biggest value")
+  demoTimers.push(setTimeout(()=>{ cur.style.left='74%'; cur.style.top='30%'; },600));
+  demoTimers.push(setTimeout(()=>{ const n=$('#dn-9'); if(n){ n.classList.add('hit'); setTimeout(()=>n.classList.remove('hit'),250);} },1300));
+  // then realise, move to the giant 2
+  demoTimers.push(setTimeout(()=>{ prompt.innerHTML='Biggest by <b style="color:var(--amber)">size</b>, not value'; cur.style.left='50%'; cur.style.top='58%'; },1900));
+  demoTimers.push(setTimeout(()=>{ const n=$('#dn-2'); if(n){ n.classList.add('hit'); } },2700));
+  demoTimers.push(setTimeout(()=>{ prompt.innerHTML='The giant <b style="color:var(--amber)">2</b> wins ✓'; },3000));
+  // loop
+  demoTimers.push(setTimeout(runDemo, 4400));
+}
+function openRules(){ showScreen('#scrRules'); runDemo(); }
+
+/* ================= boot ================= */
+$('#btnStart').onclick=openRules;
+$('#btnBegin').onclick=()=>{ clearDemo(); startGame(); };
+$('#btnSkipRules').onclick=()=>{ clearDemo(); startGame(); };
+$('#btnAgain').onclick=startGame;
+$('#btnHome').onclick=()=>{ clearDemo(); showScreen('#scrStart'); };
+</script>
+</body>
+</html>
